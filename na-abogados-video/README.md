@@ -2,34 +2,45 @@
 
 Composición `NAPromo`: 1080×1920, 30 fps, 411 frames (13.70 s). Render final: `out/NA_ABOGADOS_promo.mp4`.
 
-## Escenas
+## Escenas (versión 3D)
 
-Todos los tiempos salen de `src/data/beatmap.json` a través de `src/lib/timing.ts` (`CUTS`, `MOMENTS`). Ninguna escena tiene números de frame escritos a mano.
+Todos los tiempos salen de `src/data/beatmap.json` a través de `src/lib/timing.ts` (`CUTS`, `MOMENTS`). Las escenas 1 a 4 son 3D real (`src/scenes3d/`, con `@remotion/three`), y la 5 es el logo en 2D.
 
-| # | Escena | Frames | Segundos | Momento musical | Golpe sincronizado |
+| # | Escena | Segundos | Momento musical | Cámara | Golpe sincronizado |
 |---|---|---|---|---|---|
-| 1 | Oscuridad: barrido de luz, columnas de mármol negro, polvo dorado | 0–65 | 0.00–2.17 | Intro + frase 1 | f14: barrido de luz · pulsos en f32/f49/f57 |
-| → | Iris de luz dorada | 51–65 | | | se abre en f65 (0.80) |
-| 2 | Sabiduría: el búho sale de la sombra | 65–151 | 2.17–5.03 | Frase 2 | **f118 (0.88): se encienden los ojos** |
-| → | Fundido a negro en el hueco musical | 145–151 | | hueco 4.85–5.05 s | |
-| 3 | Justicia: balanza dorada | 151–202 | 5.03–6.73 | Frase 3 | **f186 (0.96): los platillos se equilibran** |
-| → | Fundido a negro en el hueco musical | 196–202 | | hueco 6.55–6.75 s | |
-| 4 | Autoridad: Temis en contrapicado, rayos volumétricos | 202–279 | 6.73–9.30 | Frase 4 (máxima) | **f211 (1.00): estallan los rayos** · f254 (0.86): brillo · la luz crece hacia el pico |
-| 5 | Revelación: destello, onda de choque y el logo aparece | 279–300 | 9.30–10.00 | **Pico** | **f279: destello de 3 frames + logo** |
-| 6 | Cierre: logo fijo, un brillo, partículas que caen, fundido | 300–411 | 10.00–13.70 | Cola | f339 (0.59): brillo sobre el logo |
+| 1 | Oscuridad: columnata de mármol negro | 0.00–2.17 | Intro y frase 1 | Dolly, 50 mm | 0.47 s: entra la luz rasante |
+| 2 | Sabiduría: sello de mármol negro con el búho en relieve de oro | 1.90–5.03 | Frase 2 | Acercamiento y giro leve, 85 mm | **3.93 s: una luz cruza el relieve y se encienden los ojos** |
+| 3 | Justicia: balanza de oro | 4.77–6.73 | Frase 3 | Órbita corta, 50 mm | **6.20 s: el brazo se asienta y aparece un brillo** |
+| 4 | Autoridad: estela de mármol blanco con Temis en relieve de oro | 6.47–9.30 | Frase 4 | Contrapicado y acercamiento, 50 mm | **7.03 s: crece la luz de contorno** · 8.47 s: brilla la espada · la luz sube hasta el pico |
+| 5 | Logo | 9.30–13.70 | Pico y cola | Fija | **9.30 s: único destello (3 frames)**; un barrido de luz revela el logo y queda quieto |
 
-El logo queda fijo y legible desde ~f295 hasta el final (unos 3.8 s).
+Las escenas 1 a 4 se enlazan con fundidos a negro de 8 frames que terminan justo en el golpe.
 
-## Elementos construidos en código (sustituibles por imágenes)
+**Look común** (`src/three/Stage.tsx`):
+- **Render:** tone mapping ACES Filmic y salida sRGB.
+- **Environment:** de estudio, con softboxes generados en código y baja intensidad, para que el fondo quede negro.
+- **Postprocesado:** profundidad de campo, bloom solo en los brillos (umbral alto), aberración cromática mínima en los bordes, una gradación común y viñeta.
+- **Encima de todo:** grano fino constante en CSS.
 
-El búho, la balanza y Temis son grabados dorados en SVG (`src/engravings/`). Para cambiarlos por imágenes realistas, como PNG o WebP con transparencia generados con Higgsfield:
+**Luces:** principal cálida y suave, contorno dorado fuerte desde atrás y relleno mínimo.
 
-1. Copia la imagen a `public/assets/`, por ejemplo `public/assets/buho.png`.
-2. En Studio, o en `src/Root.tsx`, pon la ruta en las props `owlSrc`, `scalesSrc` o `themisSrc` (ejemplo: `assets/buho.png`).
+**Materiales** (`src/three/materials.tsx`):
+- Oro: `#c9a24a`, metalness 1, rugosidad 0.22–0.26 con micro-variación.
+- Mármol negro y mármol blanco con veta procedural.
+- Acero satinado.
 
-La escena conserva la cámara, la luz, las partículas y la sincronía, y solo cambia el sujeto. Ojo: con una imagen no hay efecto de dibujo de líneas ni brillo recorriendo el contorno.
+## Sustituir por modelos reales y HDRI
 
-También se hacen en código el mármol, las columnas, el polvo, el humo, los rayos y el grano.
+Todo lo que hoy está hecho en código se puede reemplazar por archivos, sin tocar las escenas. Las rutas van relativas a `public/` y se ponen en las props de `NAPromo` (en Studio o en `src/Root.tsx`):
+
+| Prop | Ejemplo | Efecto |
+|---|---|---|
+| `hdri` | `hdri/estudio.hdr` | Environment real en lugar de los softboxes |
+| `owlModel` | `models/buho.glb` | Sustituye el sello del búho (material oro) |
+| `scalesModel` | `models/balanza.glb` | Sustituye la balanza modelada en código (material oro) |
+| `themisModel` | `models/temis.glb` | Sustituye la estela (material mármol blanco) |
+
+Los modelos se normalizan solos en altura y posición.
 
 ## Marca
 
@@ -43,7 +54,7 @@ También se hacen en código el mármol, las columnas, el polvo, el humo, los ra
 2. Recórtalo si hace falta: `ffmpeg -i public/audio/musica_full.m4a -t <segundos> -c:a copy public/audio/musica.m4a`.
 3. Vuelve a generar el beatmap con el análisis de la Fase 1 (RMS cada 100 ms, onsets por flujo espectral y graves, secciones por huecos). Los nombres de sección y huecos que espera `timing.ts` son `frase2`, `cierre_cola` y `breaks[2]`/`breaks[3]`; ajústalos en `CUTS` si la nueva canción tiene otra forma.
 4. Revisa en Studio: `npm run dev`. Para ver las zonas seguras de TikTok y Reels, activa la prop `debug` (no aparece en el render).
-5. Stills de revisión: `node scripts/stills.mjs 0.5 0 65 118 186 211 279`.
+5. Stills de revisión: `node scripts/stills.mjs 0.5 45 125 192 240 300 360`.
 6. Render final:
 
 ```bash
@@ -51,6 +62,10 @@ npx remotion render NAPromo out/NA_ABOGADOS_promo.mp4 --codec=h264 --crf=16 --au
 ```
 
 ## Notas técnicas
+
+- **WebGL por software:** en este contenedor el WebGL corre con ANGLE por software (`Config.setChromiumOpenGlRenderer("angle")`). Por eso el render 3D es lento.
+- **`SettleRender`** (`src/three/SettleRender.tsx`) vuelve a avanzar el canvas cuando el postprocesado y el environment ya están montados. Sin él, los frames salen en negro.
+- **Texturas procedurales:** se generan con ruido simplex con semilla, una sola vez por pestaña.
 
 - `remotion.config.ts` usa el `chrome-headless-shell` preinstalado si existe. El Chromium completo de este contenedor produce frames fragmentados con las capas 3D.
 - Los fotogramas intermedios se guardan en PNG: así los degradados salen limpios y la salida queda en `yuv420p` estándar.
