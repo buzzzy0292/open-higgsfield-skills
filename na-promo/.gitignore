@@ -1,5 +1,0 @@
-# Third-party source media (TikTok clips, extracted audio) - kept local, not versioned
-public/audio/
-public/referencia/
-node_modules/
-out/
