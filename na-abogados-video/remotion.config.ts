@@ -21,3 +21,6 @@ const HEADLESS_SHELL =
 if (fs.existsSync(HEADLESS_SHELL)) {
   Config.setBrowserExecutable(HEADLESS_SHELL);
 }
+
+// WebGL for @remotion/three scenes (software-rendered in this container).
+Config.setChromiumOpenGlRenderer("angle");

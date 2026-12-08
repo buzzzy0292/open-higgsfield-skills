@@ -1,69 +1,64 @@
 import React from 'react';
-import {AbsoluteFill, Sequence, staticFile} from 'remotion';
+import {AbsoluteFill, staticFile} from 'remotion';
 import {Audio} from '@remotion/media';
 import {TransitionSeries, linearTiming} from '@remotion/transitions';
 import {FilmGrain} from './fx/FilmGrain';
 import {HitFlash} from './fx/HitFlash';
 import {SafeZoneOverlay} from './fx/SafeZoneOverlay';
-import {dipToBlack, lightIris} from './fx/transitions';
-import {C} from './lib/palette';
-import {CUTS, DURATION, PEAK, TRANSITION} from './lib/timing';
-import {Balanza} from './scenes/Balanza';
-import {Buho} from './scenes/Buho';
-import {Cierre} from './scenes/Cierre';
-import {Intro} from './scenes/Intro';
-import {LogoReveal} from './scenes/LogoReveal';
-import {Temis} from './scenes/Temis';
+import {dipToBlack} from './fx/transitions';
+import {CUTS, DURATION, TRANSITION} from './lib/timing';
+import {Hall3D} from './scenes3d/Hall3D';
+import {Owl3D} from './scenes3d/Owl3D';
+import {Scales3D} from './scenes3d/Scales3D';
+import {Themis3D} from './scenes3d/Themis3D';
+import {LogoScene} from './scenes/LogoScene';
 
 export type NAPromoProps = {
 	debug: boolean;
-	/** optional realistic replacements for the code-built engravings (paths in public/) */
-	owlSrc: string;
-	scalesSrc: string;
-	themisSrc: string;
+	/** optional files in public/: when empty, code-built fallbacks are used */
+	hdri: string;
+	owlModel: string;
+	scalesModel: string;
+	themisModel: string;
 };
 
 const opt = (p: string) => (p ? staticFile(p) : undefined);
 
-// Every boundary comes from the beatmap (see lib/timing.ts).
-// A transition of T frames ends exactly on its cut, so the next scene's
-// local frame 0 is (cut - T).
-const owlStart = CUTS.toOwl - TRANSITION.iris;
-const scalesStart = CUTS.toScales - TRANSITION.dip;
-const themisStart = CUTS.toThemis - TRANSITION.dip;
+// Every boundary comes from the beatmap (lib/timing.ts). Each dip-to-black
+// ends exactly on its cut, so a scene's local frame 0 is (cut - T).
+const T = TRANSITION.dip;
+const owlStart = CUTS.toOwl - T;
+const scalesStart = CUTS.toScales - T;
+const themisStart = CUTS.toThemis - T;
 
-export const NAPromo: React.FC<NAPromoProps> = ({debug, owlSrc, scalesSrc, themisSrc}) => {
+export const NAPromo: React.FC<NAPromoProps> = ({debug, hdri, owlModel, scalesModel, themisModel}) => {
+	const env = opt(hdri);
 	return (
-		<AbsoluteFill style={{backgroundColor: C.bg}}>
+		<AbsoluteFill style={{backgroundColor: '#000'}}>
 			<Audio name="Música" src={staticFile('audio/musica.m4a')} />
 			<TransitionSeries>
 				<TransitionSeries.Sequence name="1 Oscuridad" durationInFrames={CUTS.toOwl}>
-					<Intro start={0} />
+					<Hall3D start={0} hdri={env} />
 				</TransitionSeries.Sequence>
-				<TransitionSeries.Transition presentation={lightIris()} timing={linearTiming({durationInFrames: TRANSITION.iris})} />
+				<TransitionSeries.Transition presentation={dipToBlack()} timing={linearTiming({durationInFrames: T})} />
 				<TransitionSeries.Sequence name="2 Sabiduría" durationInFrames={CUTS.toScales - owlStart}>
-					<Buho start={owlStart} owlSrc={opt(owlSrc)} />
+					<Owl3D start={owlStart} hdri={env} model={opt(owlModel)} />
 				</TransitionSeries.Sequence>
-				<TransitionSeries.Transition presentation={dipToBlack()} timing={linearTiming({durationInFrames: TRANSITION.dip})} />
+				<TransitionSeries.Transition presentation={dipToBlack()} timing={linearTiming({durationInFrames: T})} />
 				<TransitionSeries.Sequence name="3 Justicia" durationInFrames={CUTS.toThemis - scalesStart}>
-					<Balanza start={scalesStart} scalesSrc={opt(scalesSrc)} />
+					<Scales3D start={scalesStart} hdri={env} model={opt(scalesModel)} />
 				</TransitionSeries.Sequence>
-				<TransitionSeries.Transition presentation={dipToBlack()} timing={linearTiming({durationInFrames: TRANSITION.dip})} />
+				<TransitionSeries.Transition presentation={dipToBlack()} timing={linearTiming({durationInFrames: T})} />
 				<TransitionSeries.Sequence name="4 Autoridad" durationInFrames={CUTS.toLogo - themisStart}>
-					<Temis start={themisStart} themisSrc={opt(themisSrc)} />
+					<Themis3D start={themisStart} hdri={env} model={opt(themisModel)} />
 				</TransitionSeries.Sequence>
-				<TransitionSeries.Sequence name="5 Revelación" durationInFrames={CUTS.toClose - CUTS.toLogo}>
-					<LogoReveal start={CUTS.toLogo} />
-				</TransitionSeries.Sequence>
-				<TransitionSeries.Sequence name="6 Cierre" durationInFrames={DURATION - CUTS.toClose}>
-					<Cierre start={CUTS.toClose} />
+				<TransitionSeries.Sequence name="5 Logo" durationInFrames={DURATION - CUTS.toLogo}>
+					<LogoScene start={CUTS.toLogo} />
 				</TransitionSeries.Sequence>
 			</TransitionSeries>
-			{/* grain only on the cinematic part — never over the logo */}
-			<Sequence name="Grano" durationInFrames={PEAK} layout="none">
-				<FilmGrain opacity={0.08} />
-			</Sequence>
 			<HitFlash />
+			{/* fine, constant film grain over the whole film */}
+			<FilmGrain opacity={0.055} />
 			<SafeZoneOverlay debug={debug} />
 		</AbsoluteFill>
 	);

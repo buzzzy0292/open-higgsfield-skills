@@ -12,7 +12,7 @@ export const RemotionRoot: React.FC = () => {
 			fps={30}
 			width={1080}
 			height={1920}
-			defaultProps={{debug: false, owlSrc: '', scalesSrc: '', themisSrc: ''}}
+			defaultProps={{debug: false, hdri: '', owlModel: '', scalesModel: '', themisModel: ''}}
 		/>
 	);
 };

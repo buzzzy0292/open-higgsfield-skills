@@ -93,8 +93,7 @@ export const CUTS = {
 };
 
 export const TRANSITION = {
-	iris: 14,
-	dip: 6,
+	dip: 8,
 };
 
 /** Key story beats inside each scene (absolute frames). */
