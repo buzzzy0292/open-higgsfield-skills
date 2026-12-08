@@ -1,0 +1,12 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+
+# Third-party source media (TikTok clips) - kept local
+public/referencia/
+public/audio/fuente_musica.mov
+public/audio/musica_full.m4a
