@@ -6,7 +6,7 @@ import path from 'node:path';
 const scale = Number(process.argv[2] ?? 0.5);
 const frames = process.argv.slice(3).map(Number);
 const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
-const browserExecutable = process.env.REMOTION_BROWSER ?? '/opt/pw-browsers/chromium';
+const browserExecutable = process.env.REMOTION_BROWSER ?? '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const composition = await selectComposition({serveUrl, id: 'NAPromo', inputProps: {}, browserExecutable});
 for (const frame of frames) {
 	const output = `out/stills/f${String(frame).padStart(3, '0')}.png`;

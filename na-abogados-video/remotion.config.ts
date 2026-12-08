@@ -8,6 +8,16 @@
 import { Config } from "@remotion/cli/config";
 
 Config.setRspack(true);
-Config.setVideoImageFormat("jpeg");
+Config.setVideoImageFormat("png"); // PNG frames -> clean gradients and a standard yuv420p output
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);
+
+// In this cloud container Remotion cannot download its own browser, and the
+// full Chromium build glitches on 3D-transformed layers (tiled/duplicated
+// frames). Use the pre-installed headless shell when it is present.
+import fs from "node:fs";
+const HEADLESS_SHELL =
+  "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
+if (fs.existsSync(HEADLESS_SHELL)) {
+  Config.setBrowserExecutable(HEADLESS_SHELL);
+}
