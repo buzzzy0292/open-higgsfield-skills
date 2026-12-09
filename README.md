@@ -153,6 +153,14 @@ mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/   # Claude Code
 
 Skill-folder locations follow each agent's documentation as of October 2026. Check your agent's docs if a path has changed.
 
+### One-line install (this pack + video skills)
+
+[`install-skills.sh`](install-skills.sh) installs this pack (including `ojos-de-gemini`) into `~/.claude/skills`, then pulls the Remotion, HyperFrames, video-shotcraft, GSAP and Cinetic skills from their official repos, plus the `google-genai` and `librosa` Python packages and [ClaudeAnimationBase](https://github.com/JohnHeibel/ClaudeAnimationBase). Installing needs no GPU; the ComfyUI skills only need one when they run.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/buzzzy0292/open-higgsfield-skills/claude/wizardly-goldberg-by25jl/install-skills.sh | bash
+```
+
 ### Optional: Remotion skills
 
 For programmatic video in React (titles, captions, motion graphics, rendering), install Remotion's official Agent Skills from their repository. They are **not bundled** here: the upstream repository has no licence file, so this repo does not redistribute them.
