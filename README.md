@@ -153,6 +153,18 @@ mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/   # Claude Code
 
 Skill-folder locations follow each agent's documentation as of October 2026. Check your agent's docs if a path has changed.
 
+### Optional: Remotion skills
+
+For programmatic video in React (titles, captions, motion graphics, rendering), install Remotion's official Agent Skills from their repository. They are **not bundled** here: the upstream repository has no licence file, so this repo does not redistribute them.
+
+```bash
+npx skills add remotion-dev/skills          # any supported agent
+gh skill install remotion-dev/skills        # or with the GitHub CLI
+npx remotion skills add                     # or inside an existing Remotion project
+```
+
+This adds `remotion-best-practices` (the entry point that routes to the others) plus `remotion-create`, `remotion-markup`, `remotion-render` and more. See [github.com/remotion-dev/skills](https://github.com/remotion-dev/skills). Remotion itself has its own licence, which may require a company licence for commercial use. Check [remotion.dev/license](https://www.remotion.dev/license).
+
 ## Run on Google Colab
 
 No local GPU? `google-colab-runner` runs the same manifest on Google Colab. Nothing starts a session or spends compute units without you pressing Run, and your Hugging Face token stays in your own Google Colab secrets (`HF_TOKEN`).
